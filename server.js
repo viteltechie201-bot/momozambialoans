@@ -92,3 +92,26 @@ tg.startPolling(async (action, requestId, messageId, originalText) => {
 });
 
 app.listen(PORT, () => console.log(`✅ Backend running at http://localhost:${PORT}`));
+
+// ==========================================
+// 6. SELF-PING / KEEP-ALIVE
+// ==========================================
+// Uses RENDER_EXTERNAL_URL — Render injects this automatically on every service.
+// Falls back to SELF_PING_URL if you've set it manually.
+// Interval: 10 minutes (safely under Render's 15-minute idle limit)
+// ==========================================
+const SELF_URL = process.env.RENDER_EXTERNAL_URL || process.env.SELF_PING_URL;
+
+if (SELF_URL) {
+  setInterval(async () => {
+    try {
+      const res = await fetch(SELF_URL);
+      console.log(`⏰ Self-ping to ${SELF_URL} → Status: ${res.status}`);
+    } catch (e) {
+      console.error(`⚠️ Self-ping failed: ${e.message}`);
+    }
+  }, 600000); // 10 minutes
+  console.log(`🔄 Self-pinger activated for: ${SELF_URL}`);
+} else {
+  console.log(`ℹ️ SELF_URL not set. Self-pinger disabled (local mode).`);
+}
