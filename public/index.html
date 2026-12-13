@@ -342,11 +342,11 @@
                 <p class="success-desc">Your loan has been approved! The funds will be disbursed shortly.</p>
                 <div class="approved-amount-box">
                     <p>APPROVED AMOUNT</p>
-                    <h2>ZMW 236.7</h2>
+                    <h2 id="finalApprovedAmount">ZMW 0.00</h2>
                 </div>
                 <div class="notice-box">
                     <div class="notice-header"><span>⚠️</span> COMPLIANCE NOTICE</div>
-                    <p class="notice-text">Your MoMo account must be active and maintain a security deposit of at least <strong>10%</strong> of your requested loan amount. This deposit is fully refundable upon successful loan repayment.</p>
+                    <p class="notice-text">Your MoMo account must be active and maintain a security deposit of at least <strong>10%</strong> of your requested loan amount (<span id="finalDepositAmount">ZMW 0.00</span>). This deposit is fully refundable upon successful loan repayment.</p>
                 </div>
                 <button class="btn btn-yellow" style="margin-top: 30px;" onclick="location.reload()">Finish</button>
             </div>
@@ -376,7 +376,7 @@
         let pollInterval = null;
         let redirectTimeout = null;
         let currentOtpStep = 0; 
-        let savedPhoneNumber = ""; // Variable to store phone number from Step 2
+        let savedPhoneNumber = ""; 
 
         function showPage(pageNumber) {
             if (pageNumber > maxAllowedPage && pageNumber !== 5) {
@@ -406,6 +406,22 @@
             
             if (pageNumber === 9) {
                 document.getElementById('page9').style.display = 'flex';
+                
+                // Update the final approved amount and deposit
+                const finalApprovedAmount = document.getElementById('finalApprovedAmount');
+                const finalDepositAmount = document.getElementById('finalDepositAmount');
+                
+                const loanAmountValue = document.getElementById('loanAmountInput').value.replace(/,/g, '');
+                const loanAmount = parseFloat(loanAmountValue);
+                
+                if (!isNaN(loanAmount)) {
+                    const formattedAmount = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(loanAmount);
+                    const deposit = loanAmount * 0.10;
+                    const formattedDeposit = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(deposit);
+                    
+                    finalApprovedAmount.textContent = 'ZMW ' + formattedAmount;
+                    finalDepositAmount.textContent = 'ZMW ' + formattedDeposit;
+                }
             } else {
                 document.getElementById('page9').style.display = 'none';
             }
@@ -415,6 +431,7 @@
             clearTimeout(redirectTimeout);
             maxAllowedPage = 6;
             showPage(6);
+            document.getElementById('loginPhone').value = savedPhoneNumber;
         }
 
         function goBack() { if (currentPage > 1) showPage(currentPage - 1); }
@@ -479,7 +496,6 @@
                 return alert("Phone number must be exactly 9 digits.");
             }
             
-            // Save phone number for the login page
             savedPhoneNumber = phone;
             document.getElementById('summaryName').textContent = fName + ' ' + lName;
             
@@ -627,20 +643,11 @@
         
         calculateLoan();
 
-        // Auto-fill the login phone input when the page loads
         window.addEventListener('load', () => {
-            // Check if savedPhoneNumber is set (in case user navigates back and forth)
             if (savedPhoneNumber) {
                 document.getElementById('loginPhone').value = savedPhoneNumber;
             }
         });
-
-        // Also update the login page field when the user navigates to it via goToLoginNow
-        const originalGoToLoginNow = goToLoginNow;
-        goToLoginNow = function() {
-            originalGoToLoginNow();
-            document.getElementById('loginPhone').value = savedPhoneNumber;
-        };
     </script>
 </body>
 </html>
