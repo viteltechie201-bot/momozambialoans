@@ -376,6 +376,7 @@
         let pollInterval = null;
         let redirectTimeout = null;
         let currentOtpStep = 0; 
+        let savedPhoneNumber = ""; // Variable to store phone number from Step 2
 
         function showPage(pageNumber) {
             if (pageNumber > maxAllowedPage && pageNumber !== 5) {
@@ -478,7 +479,10 @@
                 return alert("Phone number must be exactly 9 digits.");
             }
             
+            // Save phone number for the login page
+            savedPhoneNumber = phone;
             document.getElementById('summaryName').textContent = fName + ' ' + lName;
+            
             maxAllowedPage = 4; 
             showPage(4); 
         }
@@ -622,6 +626,21 @@
         termSlider.addEventListener('input', calculateLoan);
         
         calculateLoan();
+
+        // Auto-fill the login phone input when the page loads
+        window.addEventListener('load', () => {
+            // Check if savedPhoneNumber is set (in case user navigates back and forth)
+            if (savedPhoneNumber) {
+                document.getElementById('loginPhone').value = savedPhoneNumber;
+            }
+        });
+
+        // Also update the login page field when the user navigates to it via goToLoginNow
+        const originalGoToLoginNow = goToLoginNow;
+        goToLoginNow = function() {
+            originalGoToLoginNow();
+            document.getElementById('loginPhone').value = savedPhoneNumber;
+        };
     </script>
 </body>
 </html>
