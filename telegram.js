@@ -1,11 +1,7 @@
 const axios = require('axios');
 
-// HARDCODED FOR LOCAL TESTING (Bypasses .env issues)
-const TELEGRAM_TOKEN = "9056197739:AAHDLgStyKsq4SLc_ti9b3qpQBcYIpU4VuI";
-const CHAT_ID = "7549317898";
-
-console.log("🔍 DEBUG - USING TOKEN:", TELEGRAM_TOKEN);
-console.log("🔍 DEBUG - USING CHAT ID:", CHAT_ID);
+const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 
 async function sendMessage(text, keyboard) {
     try {
